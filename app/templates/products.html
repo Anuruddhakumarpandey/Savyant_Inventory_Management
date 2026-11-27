@@ -1,130 +1,874 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
+
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Management</title>
+
+
+
+    <title>Products | Savyant Inventory</title>
+
+
+
+    <link rel="stylesheet"
+
+          href="{{ url_for('static', filename='css/style.css') }}">
+
 </head>
+
+
+
 <body>
 
-    <h1>Product Management</h1>
 
-    <a href="/">Back to Dashboard</a>
 
-    <hr>
-
-    <h3>Product List</h3>
-
-<form method="GET" action="{{ url_for('products.product_list') }}">
-
-    <input
-        type="text"
-        name="search"
-        placeholder="Search product name, code or category"
-        value="{{ search }}"
-    >
-
-   <select name="status">
-
-    <option value="">All Products</option>
-
-    <option value="active"
-        {% if status == "active" %}selected{% endif %}>
-        Active
-    </option>
-
-    <option value="inactive"
-        {% if status == "inactive" %}selected{% endif %}>
-        Inactive
-    </option>
-
-</select>
-
-<select name="category">
-
-    <option value="">All Categories</option>
-
-    {% for cat in categories %}
-        <option value="{{ cat }}"
-            {% if category == cat %}selected{% endif %}>
-            {{ cat }}
-        </option>
-    {% endfor %}
-
-</select>
-
-    <button type="submit">Search</button>
-
-    <a href="{{ url_for('products.product_list') }}">Reset</a>
-
-</form>
+<div class="dashboard-container">
 
 
 
-    <a href="{{ url_for('products.add_product') }}">
-    <button type="button">+ Add Product</button>
-</a>
+    <!-- Sidebar -->
 
-<br><br>
-    {% if products %}
-        <table border="1" cellpadding="10">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Product Code</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Stock Quantity</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+    <aside class="sidebar">
 
-            <tbody>
-                {% for product in products %}
-                <tr>
-                    <td>{{ product.id }}</td>
-                    <td>{{ product.product_code }}</td>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.category or '-' }}</td>
-                    <td>{{ product.price }}</td>
-                    <td>{{ product.stock_quantity }}</td>
-                    <td>
-                        {{ 'Active' if product.is_active else 'Inactive' }}
-                    </td>
-                    <td>
-    <a href="{{ url_for('products.edit_product', product_id=product.id) }}">
-        Edit
+
+
+        <div class="sidebar-logo">
+
+            <span>SI</span>
+
+            <h2>Savyant Inventory</h2>
+
+        </div>
+
+
+
+        <nav class="sidebar-nav">
+
+
+
+            <p class="nav-heading">MAIN MENU</p>
+
+
+
+            <a href="/dashboard" class="nav-link">
+
+                <span>▦</span> Dashboard
+
+            </a>
+
+
+
+            <p class="nav-heading">MANAGEMENT</p>
+
+
+
+            <a href="/customers" class="nav-link">
+
+                <span>♙</span> Customers
+
+            </a>
+
+
+
+            <a href="/products" class="nav-link active">
+
+                <span>▣</span> Products
+
+            </a>
+
+
+
+            <a href="/inventory" class="nav-link">
+
+                <span>▤</span> Inventory
+
+            </a>
+
+
+
+            <a href="/inventory/history" class="nav-link">
+
+                <span>↔</span> Stock History
+
+            </a>
+
+
+
+            <p class="nav-heading">REPORTS</p>
+
+
+
+            <a href="/reports" class="nav-link">
+
+                <span>▥</span> All Reports
+
+            </a>
+
+
+
+            <a href="/reports/customer-sales" class="nav-link">
+
+                <span>♙</span> Customer Sales
+
+            </a>
+
+
+
+            <a href="/reports/product-sales" class="nav-link">
+
+                <span>▣</span> Product Sales
+
+            </a>
+
+
+
+            <a href="/reports/low-stock" class="nav-link">
+
+                <span>⚠</span> Low Stock
+
+            </a>
+
+
+
+            <p class="nav-heading">SALES</p>
+
+
+
+            <a href="/sales-orders" class="nav-link">
+
+                <span>▧</span> Sales Orders
+
+            </a>
+
+
+
+            <a href="/sales-orders/create" class="nav-link">
+
+                <span>＋</span> Create Order
+
+            </a>
+
+
+
+        </nav>
+
+
+
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+
+            ↪ Logout
+
+        </a>
+
+
+
+    </aside>
+
+
+
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+
+
+        <!-- Top Navbar -->
+
+        <header class="top-navbar">
+
+
+
+            <div>
+
+                <h2>Product Management</h2>
+
+                <p>Manage your products and product catalog</p>
+
+            </div>
+
+
+
+            {% if user is defined %}
+
+            <div class="user-profile">
+
+
+
+                <div class="user-avatar">
+
+                    {{ user.name[0]|upper }}
+
+                </div>
+
+
+
+                <div>
+
+                    <h4>{{ user.name }}</h4>
+
+                    <span>{{ user.role }}</span>
+
+                </div>
+
+
+
+            </div>
+
+            {% endif %}
+
+
+
+        </header>
+
+
+
+
+
+        <!-- Page Heading -->
+
+        <section class="product-welcome">
+
+
+
+            <div>
+
+                <h1>Products</h1>
+
+                <p>View, search and manage all your business products.</p>
+
+            </div>
+
+
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+
+
+    <a href="{{ url_for('csv_import.import_products') }}"
+
+       class="primary-button"
+
+       style="background: #0f766e;">
+
+        ↑ Import CSV
+
     </a>
-   <form method="POST"
-      action="{{ url_for('products.deactivate_product', product_id=product.id) }}"
-      style="display:inline;">
 
-    {% if product.is_active %}
-        <button type="submit">Deactivate</button>
-    {% endif %}
 
-</form>
 
-{% if not product.is_active %}
-<form method="POST"
-      action="{{ url_for('products.reactivate_product', product_id=product.id) }}"
-      style="display:inline;">
+    <a href="{{ url_for('products.add_product') }}"
 
-    <button type="submit">Reactivate</button>
+       class="primary-button">
 
-</form>
-{% endif %}
+        + Add Product
 
-</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>No products found.</p>
-    {% endif %}
+    </a>
+
+
+
+</div>
+
+
+
+        </section>
+
+
+
+
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+
+
+            {% for category, message in messages %}
+
+
+
+                <div class="flash-message {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+
+
+            {% endfor %}
+
+
+
+        {% endwith %}
+
+
+
+
+
+        <!-- Product Filters -->
+
+        <section class="product-filter-panel">
+
+
+
+            <div class="filter-heading">
+
+                <div>
+
+                    <h2>Product List</h2>
+
+                    <p>Search and filter your products.</p>
+
+                </div>
+
+            </div>
+
+
+
+            <form method="GET"
+
+                  action="{{ url_for('products.product_list') }}"
+
+                  class="product-filter-form">
+
+
+
+                <div class="filter-input">
+
+
+
+                    <label>Search Products</label>
+
+
+
+                    <input
+
+                        type="text"
+
+                        name="search"
+
+                        placeholder="Search name, code or category..."
+
+                        value="{{ search|default('') }}"
+
+                    >
+
+
+
+                </div>
+
+
+
+
+
+                <div class="filter-input">
+
+
+
+                    <label>Product Status</label>
+
+
+
+                    <select name="status">
+
+
+
+                        <option value="">All Products</option>
+
+
+
+                        <option value="active"
+
+                            {% if status == "active" %}selected{% endif %}>
+
+                            Active
+
+                        </option>
+
+
+
+                        <option value="inactive"
+
+                            {% if status == "inactive" %}selected{% endif %}>
+
+                            Inactive
+
+                        </option>
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="filter-input">
+
+
+
+                    <label>Category</label>
+
+
+
+                    <select name="category">
+
+
+
+                        <option value="">All Categories</option>
+
+
+
+                        {% for cat in categories %}
+
+
+
+                            <option value="{{ cat }}"
+
+                                {% if category == cat %}selected{% endif %}>
+
+                                {{ cat }}
+
+                            </option>
+
+
+
+                        {% endfor %}
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="filter-buttons">
+
+
+
+                    <button type="button" class="search-button">
+    Search
+</button>
+
+
+
+                    <a href="{{ url_for('products.product_list') }}"
+
+                       class="reset-button">
+
+                        Reset
+
+                    </a>
+
+
+
+                </div>
+
+
+
+            </form>
+
+
+
+        </section>
+
+
+
+
+
+        <!-- Product Table -->
+
+        <section class="product-table-panel">
+
+
+
+            <div class="product-table-heading">
+
+
+
+                <div>
+
+                    <h2>All Products</h2>
+
+                    <p>Product details and availability</p>
+
+                </div>
+
+
+
+                <span class="product-count">
+
+                    {{ products|length }} Products
+
+                </span>
+
+
+
+            </div>
+
+
+
+
+
+            {% if products %}
+
+
+
+            <div class="table-responsive">
+
+
+
+                <table class="product-table">
+
+
+
+                    <thead>
+
+
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Product Code</th>
+
+                            <th>Product Name</th>
+
+                            <th>Category</th>
+
+                            <th>Price</th>
+
+                            <th>Stock</th>
+
+                            <th>Status</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+
+
+                    </thead>
+
+
+
+
+
+                    <tbody id="productsTableBody">
+
+
+
+
+
+                        {% for product in products %}
+
+
+
+                        <tr class="product-row"
+
+    data-search="{{ product.name }} {{ product.product_code }} {{ product.category or '' }} {{ 'active' if product.is_active else 'inactive' }}">
+
+
+
+                            <td>#{{ product.id }}</td>
+
+
+
+                            <td>
+
+                                <span class="product-code">
+
+                                    {{ product.product_code }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <td>
+
+                                <strong>{{ product.name }}</strong>
+
+                            </td>
+
+
+
+                            <td>
+
+                                {{ product.category or '-' }}
+
+                            </td>
+
+
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(product.price) }}
+
+                            </td>
+
+
+
+                            <td>
+
+                                <span class="stock-value">
+
+                                    {{ product.stock_quantity }}
+
+                                </span>
+
+                            </td>
+
+
+
+                            <td>
+
+
+
+                                {% if product.is_active %}
+
+
+
+                                    <span class="status-badge active-status">
+
+                                        Active
+
+                                    </span>
+
+
+
+                                {% else %}
+
+
+
+                                    <span class="status-badge inactive-status">
+
+                                        Inactive
+
+                                    </span>
+
+
+
+                                {% endif %}
+
+
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+
+
+                                <div class="product-actions">
+
+
+
+                                    <a href="{{ url_for('products.edit_product', product_id=product.id) }}"
+
+                                       class="edit-button">
+
+                                        Edit
+
+                                    </a>
+
+
+
+
+
+                                    {% if product.is_active %}
+
+
+
+                                    <form method="POST"
+
+                                          action="{{ url_for('products.deactivate_product', product_id=product.id) }}">
+
+
+
+                                        <button type="submit"
+
+                                                class="deactivate-button">
+
+                                            Deactivate
+
+                                        </button>
+
+
+
+                                    </form>
+
+
+
+                                    {% else %}
+
+
+
+                                    <form method="POST"
+
+                                          action="{{ url_for('products.reactivate_product', product_id=product.id) }}">
+
+
+
+                                        <button type="submit"
+
+                                                class="activate-button">
+
+                                            Reactivate
+
+                                        </button>
+
+
+
+                                    </form>
+
+
+
+                                    {% endif %}
+
+
+
+                                </div>
+
+
+
+                            </td>
+
+
+
+                        </tr>
+
+
+
+                        {% endfor %}
+
+
+
+                    </tbody>
+
+
+
+                </table>
+
+
+
+            </div>
+
+
+
+            {% else %}
+
+
+
+            <div class="empty-products">
+
+
+
+                <div class="empty-icon">▣</div>
+
+
+
+                <h3>No Products Found</h3>
+
+
+
+                <p>
+
+                    No products match your search.
+
+                    Try changing your filters or add a new product.
+
+                </p>
+
+
+
+                <a href="{{ url_for('products.add_product') }}"
+
+                   class="primary-button">
+
+                    + Add Product
+
+                </a>
+
+
+
+            </div>
+
+
+
+            {% endif %}
+
+
+
+        </section>
+
+
+
+    </main>
+
+
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.querySelector('input[name="search"]');
+    const productRows = document.querySelectorAll("#productsTableBody .product-row");
+    const filterForm = document.querySelector(".product-filter-form");
+
+    if (!searchInput) return;
+
+    // Prevent page reload on form submit
+    if (filterForm) {
+        filterForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+        });
+    }
+
+    // Live Search
+    searchInput.addEventListener("input", function () {
+
+        const searchTerm = this.value.toLowerCase().trim();
+
+        productRows.forEach(function (row) {
+
+            const searchableText = (
+                row.dataset.search || row.textContent
+            ).toLowerCase();
+
+            row.style.display = searchableText.includes(searchTerm)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
 
 </body>
 </html>
