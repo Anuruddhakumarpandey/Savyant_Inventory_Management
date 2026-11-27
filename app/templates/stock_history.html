@@ -1,53 +1,307 @@
+```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Stock Movement History</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Movement History | StockFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .history-page {
+            max-width: 1250px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .history-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .history-heading h1 {
+            color: #172554;
+            font-size: 27px;
+            margin: 0 0 7px;
+        }
+
+        .history-heading p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .history-stat {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .history-stat span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .history-stat h2 {
+            color: #172554;
+            margin: 10px 0 0;
+            font-size: 25px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .history-card-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .history-card-header h3 {
+            margin: 0;
+            color: #172554;
+            font-size: 18px;
+        }
+
+        .history-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .history-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px 20px;
+            text-transform: uppercase;
+        }
+
+        .history-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .movement-badge {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .movement-in {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .movement-out {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .quantity-in {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .quantity-out {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 45px 20px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            .history-page {
+                padding: 0 12px;
+            }
+
+            .history-heading h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h2>Stock Movement History</h2>
+<div class="dashboard-container">
 
-    <a href="{{ url_for('inventory.inventory_list') }}">
-        Back to Inventory
-    </a>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>StockFlow</h2>
+            <p>Inventory Management</p>
+        </div>
 
-    <br><br>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('customers.customer_list') }}">Customers</a>
+            <a href="{{ url_for('products.product_list') }}">Products</a>
+            <a href="{{ url_for('inventory.inventory_list') }}">Inventory</a>
+            <a href="{{ url_for('inventory.stock_history') }}" class="active">Stock History</a>
+            <a href="{{ url_for('sales_orders.sales_order_list') }}">Sales Orders</a>
+            <a href="{{ url_for('reports.reports_dashboard') }}">Reports</a>
+        </nav>
 
-<a href="{{ url_for('inventory.stock_history') }}">
-    View Stock Movement History
-</a>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </aside>
 
-    <hr>
+    <main class="main-content">
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Product Name</th>
-                <th>Product Code</th>
-                <th>Movement Type</th>
-                <th>Quantity Change</th>
-                <th>Reason</th>
-                <th>Date & Time</th>
-            </tr>
-        </thead>
+        <div class="topbar">
+            <h3>StockFlow Dashboard</h3>
+            <span>Administrator</span>
+        </div>
 
-        <tbody>
-            {% for movement, product_name, product_code in movements %}
-            <tr>
-                <td>{{ product_name }}</td>
-                <td>{{ product_code }}</td>
-                <td>{{ movement.movement_type }}</td>
-                <td>{{ movement.quantity_change }}</td>
-                <td>{{ movement.reason }}</td>
-                <td>{{ movement.created_at }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="6">No stock movement history found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <section class="history-page">
 
+            <div class="history-heading">
+                <div>
+                    <h1>Stock Movement History</h1>
+                    <p>Track all stock additions and deductions.</p>
+                </div>
+
+                <a href="{{ url_for('inventory.inventory_list') }}" class="back-btn">
+                    Back to Inventory
+                </a>
+            </div>
+
+            <div class="history-stats">
+                <div class="history-stat">
+                    <span>Total Movements</span>
+                    <h2>{{ movements|length }}</h2>
+                </div>
+
+                <div class="history-stat">
+                    <span>Stock In Records</span>
+                    <h2>{{ movements|selectattr('0.movement_type', 'equalto', 'IN')|list|length }}</h2>
+                </div>
+
+                <div class="history-stat">
+                    <span>Stock Out Records</span>
+                    <h2>{{ movements|selectattr('0.movement_type', 'equalto', 'OUT')|list|length }}</h2>
+                </div>
+            </div>
+
+            <div class="history-card">
+
+                <div class="history-card-header">
+                    <h3>Recent Stock Transactions</h3>
+                </div>
+
+                <div class="history-table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Product</th>
+                                <th>Product Code</th>
+                                <th>Movement</th>
+                                <th>Quantity Change</th>
+                                <th>Reason</th>
+                                <th>Order ID</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for movement, product_name, product_code in movements %}
+                            <tr>
+                                <td>
+                                    {% if movement.created_at %}
+                                        {{ movement.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td><strong>{{ product_name }}</strong></td>
+
+                                <td>{{ product_code }}</td>
+
+                                <td>
+                                    {% if movement.movement_type == 'IN' %}
+                                        <span class="movement-badge movement-in">STOCK IN</span>
+                                    {% else %}
+                                        <span class="movement-badge movement-out">STOCK OUT</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if movement.quantity_change > 0 %}
+                                        <span class="quantity-in">+{{ movement.quantity_change }}</span>
+                                    {% else %}
+                                        <span class="quantity-out">{{ movement.quantity_change }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ movement.reason or '-' }}</td>
+
+                                <td>{{ movement.order_id or '-' }}</td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-history">
+                                        <h3>No Stock Movements Found</h3>
+                                        <p>Stock transactions will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

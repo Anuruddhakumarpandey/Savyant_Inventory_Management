@@ -1,67 +1,347 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Low Stock Report</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Low Stock Report | Inventory Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .report-page {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-header h2 {
+            color: #172554;
+            font-size: 27px;
+            margin: 0 0 7px;
+        }
+
+        .report-header p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .alert-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .filter-group input {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .filter-group input:focus {
+            border-color: #2563eb;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-light {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .warning-box {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .report-table th {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .report-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .product-name {
+            color: #172554;
+            font-weight: 600;
+        }
+
+        .product-code {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px !important;
+            color: #15803d !important;
+        }
+
+        .report-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            .report-page {
+                padding: 0 14px;
+            }
+
+            .report-card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                align-items: stretch;
+            }
+
+            .filter-group,
+            .filter-group input,
+            .filter-form .btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h2>Low Stock Report</h2>
+<div class="report-page">
 
-    <form method="GET">
-        <label>Stock Threshold:</label>
+    <div class="report-header">
+        <div>
+            <h2>⚠️ Low Stock Report</h2>
+            <p>Monitor products with low inventory levels.</p>
+        </div>
 
-        <input type="number"
-               name="threshold"
-               min="0"
-               value="{{ threshold }}">
+        <span class="alert-badge">Inventory Alerts</span>
+    </div>
 
-        <button type="submit">Filter</button>
+    <div class="warning-box">
+        ⚠️ <strong>Attention:</strong>
+        Products displayed below have stock at or below your selected threshold.
+        Consider restocking these products.
+    </div>
 
-        <a href="{{ url_for('reports.low_stock_report') }}">
-            Reset
-        </a>
-    </form>
+    <div class="report-card">
 
-    <br>
+        <h3 style="color:#172554;margin-top:0;">🔍 Stock Filter</h3>
 
-    <table border="1" cellpadding="10">
+        <form method="GET" class="filter-form">
 
-        <thead>
-            <tr>
-                <th>Product ID</th>
-                <th>Product Code</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Available Stock</th>
-            </tr>
-        </thead>
+            <div class="filter-group">
+                <label>Stock Threshold</label>
+                <input
+                    type="number"
+                    name="threshold"
+                    min="0"
+                    value="{{ threshold }}"
+                >
+            </div>
 
-        <tbody>
+            <button type="submit" class="btn btn-primary">
+                Apply Filter
+            </button>
 
-            {% for product in products %}
-            <tr>
-                <td>{{ product.id }}</td>
-                <td>{{ product.product_code }}</td>
-                <td>{{ product.name }}</td>
-                <td>{{ product.category or 'N/A' }}</td>
-                <td>{{ product.stock_quantity }}</td>
-            </tr>
+            <a href="{{ url_for('reports.low_stock_report') }}"
+               class="btn btn-light">
+                Reset
+            </a>
 
-            {% else %}
-            <tr>
-                <td colspan="5">No low stock products found.</td>
-            </tr>
-            {% endfor %}
+        </form>
 
-        </tbody>
+    </div>
 
-    </table>
+    <div class="report-card">
 
-    <br>
+        <h3 style="color:#172554;margin-top:0;margin-bottom:20px;">
+            Low Stock Products
+        </h3>
 
-    <a href="{{ url_for('reports.reports_dashboard') }}">
-        Back to Reports
-    </a>
+        <div class="table-wrapper">
 
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Product Code</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Available Stock</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+                        <td>#{{ product.id }}</td>
+
+                        <td>
+                            <span class="product-code">
+                                {{ product.product_code }}
+                            </span>
+                        </td>
+
+                        <td class="product-name">
+                            {{ product.name }}
+                        </td>
+
+                        <td>
+                            {{ product.category or 'N/A' }}
+                        </td>
+
+                        <td>
+                            <span class="stock-badge">
+                                {{ product.stock_quantity }} Units
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            ✅ No low stock products found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="report-footer">
+
+            <span style="color:#64748b;font-size:13px;">
+                Inventory stock monitoring report
+            </span>
+
+            <a href="{{ url_for('reports.reports_dashboard') }}"
+               class="back-link">
+                ← Back to Reports
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

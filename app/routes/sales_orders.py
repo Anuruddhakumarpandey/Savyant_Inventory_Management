@@ -6,60 +6,37 @@ from app.models import SalesOrder, SalesOrderItem, Customer, Product, StockMovem
 from app.routes.decorators import role_required
 from uuid import uuid4
 
+
+# Blueprint creation
 sales_orders = Blueprint("sales_orders", __name__)
+
+
+# Sales Order List
+# Sales Order List
 @sales_orders.route("/sales-orders")
 @login_required
 def sales_order_list():
 
-    
+    if current_user.role == "Admin":
+        orders = SalesOrder.query.order_by(
+            SalesOrder.id.desc()
+        ).all()
 
- if current_user.role == "Admin":
-    orders = SalesOrder.query.order_by(
-        SalesOrder.id.desc()
-    ).all()
- else:
-    orders = SalesOrder.query.filter_by(
-        created_by=current_user.id
-    ).order_by(
-        SalesOrder.id.desc()
-    ).all()   
-
-
-
+    else:
+        orders = SalesOrder.query.filter_by(
+            created_by=current_user.id
+        ).order_by(
+            SalesOrder.id.desc()
+        ).all()
 
     return render_template(
         "sales_orders.html",
         orders=orders
     )
 
-@sales_orders.route("/sales-orders/<int:order_id>")
-@login_required
-def sales_order_detail(order_id):
 
-    order = db.session.get(SalesOrder, order_id)
-
-    if order is None:
-        return "Sales Order not found", 404
-
-    if current_user.role != "Admin" and order.created_by != current_user.id:
-     return "Access denied", 403
-
-
-    
-
-    items = (
-        db.session.query(SalesOrderItem, Product)
-        .join(Product, SalesOrderItem.product_id == Product.id)
-        .filter(SalesOrderItem.sales_order_id == order.id)
-        .all()
-    )
-
-    return render_template(
-        "sales_order_detail.html",
-        order=order,
-        items=items
-    )
-
+# Sales Order Details
+# Update Sales Order Status
 @sales_orders.route(
     "/sales-orders/<int:order_id>/status",
     methods=["POST"]
@@ -81,15 +58,17 @@ def update_order_status(order_id):
             return "Sales Order not found", 404
 
         if current_user.role != "Admin" and order.created_by != current_user.id:
-         return "Access denied", 403
+            return "Access denied", 403
 
         if action == "confirm":
 
             if order.status != "Draft":
                 flash("Only Draft orders can be confirmed.", "danger")
                 return redirect(
-                    url_for("sales_orders.sales_order_detail",
-                            order_id=order.id)
+                    url_for(
+                        "sales_orders.sales_order_detail",
+                        order_id=order.id
+                    )
                 )
 
             items = SalesOrderItem.query.filter_by(
@@ -117,8 +96,10 @@ def update_order_status(order_id):
                     db.session.rollback()
                     flash("Insufficient stock available.", "danger")
                     return redirect(
-                        url_for("sales_orders.sales_order_detail",
-                                order_id=order.id)
+                        url_for(
+                            "sales_orders.sales_order_detail",
+                            order_id=order.id
+                        )
                     )
 
             for item in items:
@@ -144,8 +125,10 @@ def update_order_status(order_id):
             if order.status not in ["Draft", "Confirmed"]:
                 flash("This order cannot be cancelled.", "danger")
                 return redirect(
-                    url_for("sales_orders.sales_order_detail",
-                            order_id=order.id)
+                    url_for(
+                        "sales_orders.sales_order_detail",
+                        order_id=order.id
+                    )
                 )
 
             if order.status == "Confirmed":
@@ -189,11 +172,14 @@ def update_order_status(order_id):
         else:
             flash("Invalid order action.", "danger")
             return redirect(
-                url_for("sales_orders.sales_order_detail",
-                        order_id=order.id)
+                url_for(
+                    "sales_orders.sales_order_detail",
+                    order_id=order.id
+                )
             )
 
         db.session.commit()
+
         flash("Order status updated successfully!", "success")
 
     except Exception:
@@ -201,11 +187,38 @@ def update_order_status(order_id):
         raise
 
     return redirect(
-        url_for("sales_orders.sales_order_detail",
-                order_id=order_id)
+        url_for(
+            "sales_orders.sales_order_detail",
+            order_id=order_id
+        )
+    )
+@sales_orders.route("/sales-orders/<int:order_id>")
+@login_required
+def sales_order_detail(order_id):
+
+    order = db.session.get(SalesOrder, order_id)
+
+    if order is None:
+        return "Sales Order not found", 404
+
+    if current_user.role != "Admin" and order.created_by != current_user.id:
+        return "Access denied", 403
+
+    items = (
+        db.session.query(SalesOrderItem, Product)
+        .join(Product, SalesOrderItem.product_id == Product.id)
+        .filter(SalesOrderItem.sales_order_id == order.id)
+        .all()
+    )
+
+    return render_template(
+        "sales_order_detail.html",
+        order=order,
+        items=items
     )
 
 
+# Create New Sales Order
 @sales_orders.route("/sales-orders/create", methods=["GET", "POST"])
 @login_required
 def create_sales_order():
@@ -222,7 +235,6 @@ def create_sales_order():
 
         try:
             customer_id = int(request.form.get("customer_id"))
-
             customer = db.session.get(Customer, customer_id)
 
             if customer is None or not customer.is_active:
@@ -252,7 +264,6 @@ def create_sales_order():
                     raise ValueError
 
                 if quantity > 0:
-
                     rate = Decimal(str(product.price))
                     amount = rate * quantity
 
@@ -290,7 +301,6 @@ def create_sales_order():
             db.session.flush()
 
             for item in order_items:
-
                 order_item = SalesOrderItem(
                     sales_order_id=order.id,
                     product_id=item["product"].id,

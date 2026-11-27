@@ -1,34 +1,268 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Sales Summary</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .report-page {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-header h2 {
+            color: #172554;
+            font-size: 27px;
+            margin: 0 0 7px;
+        }
+
+        .report-header p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .report-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .filter-group input {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .filter-group input:focus {
+            border-color: #2563eb;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-light {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .report-table th {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .report-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #172554;
+        }
+
+        .product-code {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .quantity-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .sales-amount {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px !important;
+            color: #64748b !important;
+        }
+
+        .report-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media(max-width: 600px) {
+            .report-page {
+                padding: 0 14px;
+            }
+
+            .report-card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                align-items: stretch;
+            }
+
+            .filter-group,
+            .filter-group input,
+            .filter-form .btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h2>Product Sales Summary</h2>
+<div class="report-page">
 
-    <form method="GET">
-        <label>Start Date:</label>
-        <input type="date" name="start_date"
-               value="{{ start_date }}">
+    <div class="report-header">
+        <div>
+            <h2>📦 Product Sales Summary</h2>
+            <p>Analyze product-wise sales, quantity and revenue.</p>
+        </div>
 
-        <label>End Date:</label>
-        <input type="date" name="end_date"
-               value="{{ end_date }}">
+        <span class="report-badge">Product Analytics</span>
+    </div>
 
-        <button type="submit">Filter</button>
+    <div class="report-card">
 
-        <a href="{{ url_for('reports.product_sales_report') }}">
-            Reset
-        </a>
-    </form>
+        <h3 style="color:#172554;margin-top:0;">📅 Filter Report</h3>
 
-    <br>
+        <form method="GET" class="filter-form">
 
-    <table border="1" cellpadding="10">
+            <div class="filter-group">
+                <label>Start Date</label>
+                <input type="date" name="start_date"
+                       value="{{ start_date }}">
+            </div>
+
+            <div class="filter-group">
+                <label>End Date</label>
+                <input type="date" name="end_date"
+                       value="{{ end_date }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Apply Filter
+            </button>
+
+            <a href="{{ url_for('reports.product_sales_report') }}"
+               class="btn btn-light">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="report-card">
+
+       <h3 style="color:#172554;margin-top:0;margin-bottom:20px;">
+    Product Sales Details
+</h3>
+
+<div class="table-wrapper">
+    <table class="report-table">
         <thead>
             <tr>
-                <th>Product ID</th>
+                <th>ID</th>
                 <th>Product Code</th>
                 <th>Product Name</th>
                 <th>Total Quantity Sold</th>
@@ -40,24 +274,28 @@
             {% for product in products %}
             <tr>
                 <td>{{ product.id }}</td>
-                <td>{{ product.product_code }}</td>
-                <td>{{ product.name }}</td>
-                <td>{{ product.total_quantity }}</td>
-                <td>₹{{ "%.2f"|format(product.total_sales) }}</td>
+                <td><span class="product-code">{{ product.product_code }}</span></td>
+                <td class="product-name">{{ product.name }}</td>
+                <td><span class="quantity-badge">{{ product.total_quantity }}</span></td>
+                <td class="sales-amount">₹{{ "%.2f"|format(product.total_sales) }}</td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="5">No products found.</td>
+                <td colspan="5" class="empty-state">No products found.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+</div>
 
-    <br>
-
-    <a href="{{ url_for('reports.reports_dashboard') }}">
-        Back to Reports
+<div class="report-footer">
+    <a href="{{ url_for('reports.reports_dashboard') }}" class="back-link">
+        ← Back to Reports
     </a>
+</div>
 
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

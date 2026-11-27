@@ -3,43 +3,405 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Management</title>
+    <title>{{ 'Edit Customer' if customer else 'Add Customer' }} | Inventory Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 40px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .nav-title {
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #263449;
+            color: white;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h2 {
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .profile {
+            background: white;
+            padding: 10px 17px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .breadcrumb {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        /* Form Card */
+        .form-card {
+            max-width: 850px;
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.04);
+        }
+
+        .form-heading {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 22px;
+            margin-bottom: 28px;
+        }
+
+        .form-heading h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 23px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dbe2ea;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            background: #fbfcfe;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.10);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 32px;
+            padding-top: 23px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            padding: 12px 21px;
+            border-radius: 9px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: span 1;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-actions {
+                gap: 12px;
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>{{ 'Edit Customer' if customer else 'Add New Customer' }}</h1>
+<div class="layout">
 
-    <form method="POST">
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-        <label>Customer Name:</label>
-        <input type="text" name="name"
-               value="{{ customer.name if customer else '' }}" required>
-        <br><br>
+        <div class="brand">Store<span>Pro.</span></div>
 
-        <label>Email:</label>
-        <input type="email" name="email"
-               value="{{ customer.email if customer and customer.email else '' }}">
-        <br><br>
+        <div class="nav-title">MAIN MENU</div>
 
-        <label>Mobile:</label>
-        <input type="text" name="mobile"
-               value="{{ customer.mobile if customer and customer.mobile else '' }}">
-        <br><br>
+        <a href="{{ url_for('main.dashboard') }}">▦ Dashboard</a>
+        <a href="{{ url_for('products.product_list') }}">▣ Products</a>
+        <a href="{{ url_for('customers.customer_list') }}" class="active">♙ Customers</a>
+        <a href="{{ url_for('inventory.inventory_list') }}">▤ Inventory</a>
+        <a href="{{ url_for('inventory.stock_history') }}">↗ Stock History</a>
+        <a href="{{ url_for('sales_orders.sales_order_list') }}">▧ Sales Orders</a>
+        <a href="{{ url_for('reports.reports_dashboard') }}">▥ Reports</a>
 
-        <label>City:</label>
-        <input type="text" name="city"
-               value="{{ customer.city if customer and customer.city else '' }}">
-        <br><br>
+        <div class="nav-title">ACCOUNT</div>
 
-        <button type="submit">
-            {{ 'Update Customer' if customer else 'Save Customer' }}
-        </button>
+        <a href="{{ url_for('auth.logout') }}">↪ Logout</a>
 
-    </form>
+    </aside>
 
-    <br>
 
-    <a href="{{ url_for('customers.customer_list') }}">Back to Customer List</a>
+    <!-- Main Content -->
+    <main class="main">
 
+        <div class="topbar">
+            <div>
+                <div class="breadcrumb">Customers / {{ 'Edit' if customer else 'Add New' }}</div>
+                <h2>{{ 'Edit Customer' if customer else 'Add New Customer' }}</h2>
+            </div>
+
+            <div class="profile">
+                Administrator &nbsp; ●
+            </div>
+        </div>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- Customer Form -->
+        <div class="form-card">
+
+            <div class="form-heading">
+                <h3>Customer Information</h3>
+                <p>Enter the customer details below to {{ 'update' if customer else 'create a new customer record' }}.</p>
+            </div>
+
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label>Customer Name <span class="required">*</span></label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Enter customer full name"
+                            value="{{ customer.name if customer else '' }}"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="example@email.com"
+                            value="{{ customer.email if customer and customer.email else '' }}"
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+
+                        <input
+                            type="text"
+                            name="mobile"
+                            placeholder="Enter mobile number"
+                            value="{{ customer.mobile if customer and customer.mobile else '' }}"
+                        >
+                    </div>
+
+
+                    <div class="form-group full">
+                        <label>City</label>
+
+                        <input
+                            type="text"
+                            name="city"
+                            placeholder="Enter city name"
+                            value="{{ customer.city if customer and customer.city else '' }}"
+                        >
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('customers.customer_list') }}"
+                       class="btn btn-secondary">
+                        ← Back to Customers
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        {{ 'Update Customer' if customer else 'Save Customer' }}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

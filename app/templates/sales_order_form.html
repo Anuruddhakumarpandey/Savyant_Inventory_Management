@@ -1,80 +1,294 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Create Sales Order</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Sales Order | Inventory Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .sales-create-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .sales-create-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .sales-create-header h2 {
+            font-size: 27px;
+            color: #172554;
+            margin: 0 0 7px;
+        }
+
+        .sales-create-header p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .sales-create-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .sales-create-card h3 {
+            color: #172554;
+            margin: 0 0 22px;
+            font-size: 19px;
+        }
+
+        .sales-field {
+            margin-bottom: 20px;
+        }
+
+        .sales-field label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .sales-field input,
+        .sales-field select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .sales-field input:focus,
+        .sales-field select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .sales-products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .sales-product-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 18px;
+            background: #f8fafc;
+            transition: 0.2s;
+        }
+
+        .sales-product-card:hover {
+            border-color: #93c5fd;
+            transform: translateY(-2px);
+        }
+
+        .sales-product-name {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .sales-product-price {
+            color: #2563eb;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .sales-product-stock {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 13px;
+        }
+
+        .sales-product-card input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .sales-alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sales-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .sales-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .sales-btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .sales-btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .sales-btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        @media(max-width: 600px) {
+            .sales-create-card {
+                padding: 18px;
+            }
+
+            .sales-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .sales-btn {
+                text-align: center;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h2>Create Sales Order</h2>
+<div class="sales-create-container">
+
+    <div class="sales-create-header">
+        <div>
+            <h2>Create Sales Order</h2>
+            <p>Create a new customer order and select products.</p>
+        </div>
+        <span>📦 Order Management</span>
+    </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <p style="color:red;">{{ message }}</p>
-    {% endfor %}
-{% endwith %}
+        {% for category, message in messages %}
+            <div class="sales-alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
 
     <form method="POST">
 
-        <label>Select Customer:</label>
+        <div class="sales-create-card">
+            <h3>👤 Customer Information</h3>
 
-        <select name="customer_id" required>
-            <option value="">Select Customer</option>
+            <div class="sales-field">
+                <label>Select Customer</label>
+                <select name="customer_id" required>
+                    <option value="">Select Customer</option>
 
-            {% for customer in customers %}
-            <option value="{{ customer.id }}">
-                {{ customer.name }}
-            </option>
-            {% endfor %}
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">
+                        {{ customer.name }}
+                    </option>
+                    {% endfor %}
 
-        </select>
+                </select>
+            </div>
 
-        <br><br>
-
-        <label>Discount (%):</label>
-        <input
-            type="number"
-            name="discount_percent"
-            min="0"
-            max="20"
-            step="0.01"
-            value="0"
-            required
-        >
-
-        <br><br>
-
-        <h3>Products</h3>
-
-        {% for product in products %}
-
-        <div>
-            <label>
-                {{ product.name }}
-                (₹{{ product.price }})
-                - Available Stock: {{ product.stock_quantity }}
-            </label>
-
-            <input
-                type="number"
-                name="quantity_{{ product.id }}"
-                min="0"
-                placeholder="Quantity"
-            >
+            <div class="sales-field">
+                <label>Discount (%)</label>
+                <input
+                    type="number"
+                    name="discount_percent"
+                    min="0"
+                    max="20"
+                    step="0.01"
+                    value="0"
+                    required
+                >
+                <small style="color:#64748b;">Maximum allowed discount: 20%</small>
+            </div>
         </div>
 
-        <br>
+        <div class="sales-create-card">
+            <h3>🛍️ Select Products</h3>
 
-        {% endfor %}
+            <div class="sales-products-grid">
 
-        <button type="submit">Create Draft Order</button>
+                {% for product in products %}
+
+                <div class="sales-product-card">
+
+                    <div class="sales-product-name">
+                        {{ product.name }}
+                    </div>
+
+                    <div class="sales-product-price">
+                        ₹{{ product.price }}
+                    </div>
+
+                    <div class="sales-product-stock">
+                        Available Stock: {{ product.stock_quantity }}
+                    </div>
+
+                    <input
+                        type="number"
+                        name="quantity_{{ product.id }}"
+                        min="0"
+                        max="{{ product.stock_quantity }}"
+                        placeholder="Enter quantity"
+                    >
+
+                </div>
+
+                {% else %}
+
+                <p style="color:#64748b;">No products available.</p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="sales-actions">
+
+                <a href="{{ url_for('sales_orders.sales_order_list') }}"
+                   class="sales-btn sales-btn-secondary">
+                    ← Back to Sales Orders
+                </a>
+
+                <button type="submit" class="sales-btn sales-btn-primary">
+                    Create Draft Order →
+                </button>
+
+            </div>
+
+        </div>
 
     </form>
 
-    <br>
-
-    <a href="{{ url_for('sales_orders.sales_order_list') }}">
-        Back to Sales Orders
-    </a>
-
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

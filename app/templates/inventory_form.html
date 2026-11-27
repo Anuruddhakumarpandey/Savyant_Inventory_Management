@@ -1,50 +1,243 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Adjust Stock</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Adjust Stock | Savyant Inventory</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h2>Adjust Stock</h2>
+    <div class="dashboard-container">
 
-    <h3>Product: {{ product.name }}</h3>
-    <p>Product Code: {{ product.product_code }}</p>
-    <p>Current Stock: {{ product.stock_quantity }}</p>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">SI</div>
+                <h2>Savyant Inventory</h2>
+            </div>
 
-    <form method="POST">
+            <nav class="sidebar-nav">
 
-        <label>Movement Type:</label>
-        <select name="movement_type" required>
-            <option value="">Select Type</option>
-            <option value="IN">Stock In</option>
-            <option value="OUT">Stock Out</option>
-        </select>
+                <a href="{{ url_for('main.dashboard') }}">Dashboard
+                    <span>▦</span> Dashboard
+                </a>
 
-        <br><br>
+                <a href="{{ url_for('customers.customer_list') }}" class="nav-link">
+                    <span>👥</span> Customers
+                </a>
 
-        <label>Quantity:</label>
-        <input type="number" name="quantity" min="1" required>
+                <a href="{{ url_for('products.product_list') }}" class="nav-link">
+                    <span>📦</span> Products
+                </a>
 
-        <br><br>
+                <a href="{{ url_for('inventory.inventory_list') }}" class="nav-link active">
+                    <span>📊</span> Inventory
+                </a>
 
-        <label>Reason:</label>
-        <input type="text" name="reason" required>
+                <a href="{{ url_for('inventory.stock_history') }}" class="nav-link">
+                    <span>📋</span> Stock History
+                </a>
 
-        <br><br>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                    <span>↪</span> Logout
+                </a>
 
-        <button type="submit">Adjust Stock</button>
+            </nav>
 
-    </form>
+        </aside>
 
-    <br>
 
-    <a href="{{ url_for('inventory.inventory_list') }}">Back to Inventory</a>
+        <!-- Main Content -->
+        <main class="main-content">
 
+            <!-- Topbar -->
+            <header class="topbar">
+
+                <div>
+                    <h2>Inventory Management</h2>
+                    <p>Manage and monitor your stock</p>
+                </div>
+
+                <div class="topbar-profile">
+                    <div class="profile-avatar">SI</div>
+                    <div>
+                        <strong>Inventory Admin</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+
+            </header>
+
+
+            <!-- Page Content -->
+            <section class="stock-page">
+
+                <div class="stock-page-heading">
+
+                    <div>
+                        <span class="page-label">INVENTORY CONTROL</span>
+                        <h1>Adjust Stock</h1>
+                        <p>Update product stock quantities and record stock movements.</p>
+                    </div>
+
+                    <a href="{{ url_for('inventory.inventory_list') }}"
+                       class="stock-back-button">
+                        ← Back to Inventory
+                    </a>
+
+                </div>
+
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+
+                <div class="stock-layout">
+
+                    <!-- Product Information -->
+                    <div class="stock-info-card">
+
+                        <div class="stock-info-icon">📦</div>
+
+                        <h3>Product Information</h3>
+
+                        <p class="stock-info-description">
+                            Selected product details and current stock availability.
+                        </p>
+
+                        <div class="stock-product-details">
+
+                            <div class="stock-detail-item">
+                                <span>Product Name</span>
+                                <strong>{{ product.name }}</strong>
+                            </div>
+
+                            <div class="stock-detail-item">
+                                <span>Product Code</span>
+                                <strong>{{ product.product_code }}</strong>
+                            </div>
+
+                            <div class="stock-current-quantity">
+                                <span>Current Stock</span>
+                                <h2>{{ product.stock_quantity }}</h2>
+                                <small>Available Units</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Stock Adjustment Form -->
+                    <div class="stock-form-card">
+
+                        <div class="stock-form-heading">
+                            <h2>Stock Adjustment</h2>
+                            <p>Enter the details to update your inventory.</p>
+                        </div>
+
+
+                        <form method="POST">
+
+                            <div class="stock-form-group">
+
+                                <label for="movement_type">
+                                    Movement Type <span>*</span>
+                                </label>
+
+                                <select name="movement_type"
+                                        id="movement_type"
+                                        required>
+
+                                    <option value="">Select Movement Type</option>
+                                    <option value="IN">Stock In (+)</option>
+                                    <option value="OUT">Stock Out (-)</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="stock-form-group">
+
+                                <label for="quantity">
+                                    Quantity <span>*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    id="quantity"
+                                    min="1"
+                                    placeholder="Enter quantity"
+                                    required
+                                >
+
+                                <small>Enter the number of units to add or remove.</small>
+
+                            </div>
+
+
+                            <div class="stock-form-group">
+
+                                <label for="reason">
+                                    Reason <span>*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="reason"
+                                    id="reason"
+                                    placeholder="e.g. New purchase, damaged goods"
+                                    maxlength="255"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="stock-form-note">
+                                <strong>Note:</strong>
+                                Please verify the movement type and quantity before submitting.
+                            </div>
+
+
+                            <div class="stock-form-actions">
+
+                                <a href="{{ url_for('inventory.inventory_list') }}"
+                                   class="stock-cancel-button">
+                                    Cancel
+                                </a>
+
+                                <button type="submit" class="stock-submit-button">
+                                    Update Stock
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

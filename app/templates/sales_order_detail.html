@@ -1,67 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | Inventory Pro</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="order-modern-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="order-sidebar">
+
+        <div class="order-brand">
+            <div class="order-brand-icon">N</div>
+            <span>Inventory<span class="brand-light">Pro</span></span>
+        </div>
+
+        <div class="order-menu-label">MAIN MENU</div>
+
+        <nav class="order-navigation">
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('customers.customer_list') }}">
+                <span>♙</span> Customers
+            </a>
+
+            <a href="{{ url_for('products.product_list') }}">
+                <span>▣</span> Products
+            </a>
+
+            <a href="{{ url_for('inventory.inventory_list') }}">
+                <span>▤</span> Inventory
+            </a>
+
+            <a href="{{ url_for('inventory.stock_history') }}">
+                <span>◷</span> Stock History
+            </a>
+
+            <a href="{{ url_for('sales_orders.sales_order_list') }}"
+               class="order-active-menu">
+                <span>▧</span> Sales Orders
+            </a>
+
+        </nav>
+
+        <div class="order-sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}">
+                <span>↪</span> Logout
+            </a>
+        </div>
+
+    </aside>
 
 
-{% block content %}
+    <!-- MAIN CONTENT -->
+    <main class="order-main">
 
-<h2>Sales Order Details</h2>
+        <!-- TOPBAR -->
+        <header class="order-topbar">
 
-<p><strong>Order Number:</strong> {{ order.order_number }}</p>
-<p><strong>Status:</strong> {{ order.status }}</p>
-<p><strong>Discount:</strong> {{ order.discount_percent }}%</p>
-<p><strong>Subtotal:</strong> ₹{{ order.subtotal }}</p>
-<p><strong>Discount Amount:</strong> ₹{{ order.discount_amount }}</p>
-<p><strong>Grand Total:</strong> ₹{{ order.grand_total }}</p>
+            <div>
+                <span class="order-breadcrumb">
+                    Sales Management / Order Details
+                </span>
+                <h2>Order Overview</h2>
+            </div>
 
-{% if order.status == "Draft" %}
+            <div class="order-user-profile">
+                <div class="order-user-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Inventory Manager</small>
+                </div>
+            </div>
 
-<form method="POST"
-      action="{{ url_for('sales_orders.update_order_status', order_id=order.id) }}">
-
-    <button type="submit" name="action" value="confirm">
-        Confirm Order
-    </button>
-
-    <button type="submit" name="action" value="cancel">
-        Cancel Order
-    </button>
-
-</form>
-
-{% elif order.status == "Confirmed" %}
-
-<form method="POST"
-      action="{{ url_for('sales_orders.update_order_status', order_id=order.id) }}">
-
-    <button type="submit" name="action" value="cancel">
-        Cancel Order
-    </button>
-
-</form>
-
-{% endif %}
+        </header>
 
 
-<h3>Order Items</h3>
+        <!-- PAGE CONTENT -->
+        <section class="order-content">
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>Product</th>
-        <th>Quantity</th>
-        <th>Rate</th>
-        <th>Amount</th>
-    </tr>
+            <div class="order-welcome">
 
-    {% for item, product in items %}
-    <tr>
-        <td>{{ product.name }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>₹{{ item.rate }}</td>
-        <td>₹{{ item.amount }}</td>
-    </tr>
-    {% endfor %}
-</table>
+                <div>
+                    <span class="order-overline">ORDER INFORMATION</span>
+                    <h1>Sales Order Details</h1>
+                    <p>Track your order, products and payment summary.</p>
+                </div>
 
-<br>
+                <a href="{{ url_for('sales_orders.sales_order_list') }}"
+                   class="order-back-link">
+                    ← Back to Orders
+                </a>
 
-<a href="{{ url_for('sales_orders.sales_order_list') }}">Back to Sales Orders</a>
+            </div>
 
-{% endblock %}
+
+            <!-- ORDER HEADER CARD -->
+            <div class="order-hero-card">
+
+                <div class="order-hero-left">
+
+                    <span>ORDER NUMBER</span>
+
+                    <h2>{{ order.order_number }}</h2>
+
+                    <p>Order ID: #{{ order.id }}</p>
+
+                </div>
+
+                <div class="order-hero-right">
+
+                    <span class="order-modern-status status-{{ order.status|lower }}">
+                        {{ order.status }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+            <div class="order-summary-grid">
+
+                <div class="order-summary-card">
+                    <span>Subtotal</span>
+                    <h2>₹{{ order.subtotal }}</h2>
+                    <small>Original order amount</small>
+                </div>
+
+                <div class="order-summary-card">
+                    <span>Discount</span>
+                    <h2>{{ order.discount_percent }}%</h2>
+                    <small>Applied discount</small>
+                </div>
+
+                <div class="order-summary-card">
+                    <span>Discount Amount</span>
+                    <h2>₹{{ order.discount_amount }}</h2>
+                    <small>Total discount value</small>
+                </div>
+
+                <div class="order-summary-card order-total-card">
+                    <span>Grand Total</span>
+                    <h2>₹{{ order.grand_total }}</h2>
+                    <small>Final order amount</small>
+                </div>
+
+            </div>
+
+
+            <!-- ORDER ITEMS -->
+            <div class="order-products-panel">
+
+                <div class="order-panel-heading">
+
+                    <div>
+                        <h3>Order Items</h3>
+                        <p>Products included in this order</p>
+                    </div>
+
+                    <span class="order-items-label">PRODUCT DETAILS</span>
+
+                </div>
+
+                <div class="order-table-container">
+
+                    <table class="order-modern-table">
+
+                        <thead>
+                            <tr>
+                                <th>PRODUCT</th>
+                                <th>QUANTITY</th>
+                                <th>UNIT PRICE</th>
+                                <th>TOTAL AMOUNT</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item, product in items %}
+
+                            <tr>
+                                <td>
+                                    <div class="order-product-info">
+                                        <div class="order-product-icon">P</div>
+                                        <strong>{{ product.name }}</strong>
+                                    </div>
+                                </td>
+
+                                <td>{{ item.quantity }}</td>
+
+                                <td>₹{{ item.rate }}</td>
+
+                                <td class="order-price">
+                                    ₹{{ item.amount }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4" class="order-empty">
+                                    No products found in this order.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            {% if order.status == "Draft" %}
+
+            <div class="order-action-panel">
+
+                <div>
+                    <h3>Order Actions</h3>
+                    <p>Confirm this order or cancel it.</p>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('sales_orders.update_order_status', order_id=order.id) }}">
+
+                    <button type="submit"
+                            name="action"
+                            value="confirm"
+                            class="order-confirm-btn">
+                        ✓ Confirm Order
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="cancel"
+                            class="order-cancel-btn"
+                            onclick="return confirm('Are you sure you want to cancel this order?')">
+                        ✕ Cancel Order
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% elif order.status == "Confirmed" %}
+
+            <div class="order-action-panel">
+
+                <div>
+                    <h3>Order Actions</h3>
+                    <p>You can cancel this confirmed order.</p>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('sales_orders.update_order_status', order_id=order.id) }}">
+
+                    <button type="submit"
+                            name="action"
+                            value="cancel"
+                            class="order-cancel-btn"
+                            onclick="return confirm('Are you sure you want to cancel this order?')">
+                        ✕ Cancel Order
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

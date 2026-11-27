@@ -3,98 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Import Products</title>
+    <title>CSV Import | StorePro</title>
 
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 30px;
+            background: #f4f6fb;
+            color: #1e293b;
         }
 
-        .container {
-            max-width: 600px;
-            margin: 50px auto;
-            padding: 30px;
-            background: white;
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 40px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .nav-title {
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin: 25px 12px 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px;
+            margin: 5px 0;
             border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 14px;
+            transition: 0.2s;
         }
 
-        h2 {
-            color: #222;
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #263449;
+            color: white;
         }
 
-        input {
-            margin: 15px 0;
+        /* Main */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px 45px;
         }
 
-        button {
-            padding: 10px 18px;
-            background: #007bff;
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .breadcrumb {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .topbar h2 {
+            font-size: 25px;
+        }
+
+        .profile {
+            background: white;
+            padding: 10px 17px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        /* Import Card */
+        .import-card {
+            max-width: 850px;
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.04);
+        }
+
+        .card-heading {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 22px;
+            margin-bottom: 25px;
+        }
+
+        .card-heading h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .card-heading p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Messages */
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            font-size: 13px;
+        }
+
+        /* CSV Info */
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-box h4 {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .column-tag {
+            background: #eaf1ff;
+            color: #3158a5;
+            padding: 7px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: Consolas, monospace;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            background: #fbfdff;
+            margin-bottom: 23px;
+            transition: 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: #f5f9ff;
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area h4 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .upload-area p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        input[type="file"]::file-selector-button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 7px;
+            background: #eaf1ff;
+            color: #2563eb;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .submit-btn {
+            background: #2563eb;
             color: white;
             border: none;
-            border-radius: 5px;
+            padding: 13px 23px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
+            transition: 0.2s;
         }
 
-        .message {
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 5px;
-            background: #eee;
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 23px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #2563eb;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 13px 15px;
+            background: #fffbeb;
+            color: #92400e;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .import-card {
+                padding: 22px;
+            }
+
+            .topbar {
+                gap: 15px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="layout">
 
-    <h2>Import Products from CSV</h2>
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <div class="message">
-            {{ message }}
+        <div class="brand">Store<span>Pro.</span></div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <a href="{{ url_for('main.dashboard') }}">▦ Dashboard</a>
+        <a href="{{ url_for('products.product_list') }}" class="active">▣ Products</a>
+        <a href="{{ url_for('customers.customer_list') }}">♙ Customers</a>
+        <a href="{{ url_for('inventory.inventory_list') }}">▤ Inventory</a>
+        <a href="{{ url_for('inventory.stock_history') }}">↗ Stock History</a>
+        <a href="{{ url_for('sales_orders.sales_order_list') }}">▧ Sales Orders</a>
+        <a href="{{ url_for('reports.reports_dashboard') }}">▥ Reports</a>
+
+        <div class="nav-title">ACCOUNT</div>
+
+        <a href="{{ url_for('auth.logout') }}">↪ Logout</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <div class="breadcrumb">Products / CSV Import</div>
+                <h2>Import Products</h2>
+            </div>
+
+            <div class="profile">Administrator &nbsp; ●</div>
         </div>
-    {% endfor %}
-{% endwith %}
 
+        <div class="import-card">
 
+            <div class="card-heading">
+                <h3>Import Products from CSV</h3>
+                <p>Upload your product data using a CSV file.</p>
+            </div>
 
-    <p>Upload a CSV file containing product details.</p>
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
 
-    <p><strong>Required columns:</strong></p>
+            <!-- Required Columns -->
+            <div class="info-box">
 
-    <code>
-        product_code, product_name, category, price, stock_quantity, status
-    </code>
+                <h4>📋 Required CSV Columns</h4>
 
-    <form method="POST"
-          action="{{ url_for('csv_import.import_products') }}"
-          enctype="multipart/form-data">
+                <div class="columns">
+                    <span class="column-tag">product_code</span>
+                    <span class="column-tag">product_name</span>
+                    <span class="column-tag">category</span>
+                    <span class="column-tag">price</span>
+                    <span class="column-tag">stock_quantity</span>
+                    <span class="column-tag">status</span>
+                </div>
 
-        <input type="file"
-               name="file"
-               accept=".csv"
-               required>
+            </div>
 
-        <br>
+            <!-- Upload Form -->
+            <form method="POST"
+                  action="{{ url_for('csv_import.import_products') }}"
+                  enctype="multipart/form-data">
 
-        <button type="submit">
-            Import Products
-        </button>
+                <div class="upload-area">
 
-    </form>
+                    <div class="upload-icon">📁</div>
 
-    <br>
+                    <h4>Select Your CSV File</h4>
 
-    <a href="{{ url_for('products.product_list') }}">
-        Back to Products
-    </a>
+                    <p>Choose a CSV file from your computer to import products.</p>
+
+                    <input
+                        type="file"
+                        name="file"
+                        accept=".csv"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    ↑ Import Products
+                </button>
+
+            </form>
+
+            <div class="note">
+                <strong>Note:</strong> Make sure your CSV file contains the required
+                column names in the correct format before importing.
+            </div>
+
+            <a href="{{ url_for('products.product_list') }}" class="back-link">
+                ← Back to Products
+            </a>
+
+        </div>
+
+    </main>
 
 </div>
-
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

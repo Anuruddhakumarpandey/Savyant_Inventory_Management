@@ -1,22 +1,24 @@
 # Inventory Management System
 
-A Flask-based Inventory Management System developed using Python, Flask, MySQL, HTML, CSS, and JavaScript.
+A Flask-based Inventory Management System developed using Python, Flask, TiDB Cloud (MySQL-compatible), HTML, CSS, and JavaScript.
 
 ## 1. Project Overview
 
-This application helps manage products, customers, inventory, and sales orders. It provides role-based access for Admin and Sales Users.
+The Inventory Management System helps businesses manage products, customers, inventory, and sales orders through a web-based application.
+
+It provides role-based access for Admin and Sales Users, along with inventory tracking, sales reporting, CSV imports, and REST API functionality.
 
 ## 2. Technologies Used
 
 - Python
 - Flask
-- MySQL
+- MySQL / TiDB Cloud
 - Flask-SQLAlchemy
 - Flask-Login
 - Flask-Bcrypt
 - Flask-Migrate
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
 - Bootstrap
 - Pytest
@@ -27,6 +29,7 @@ This application helps manage products, customers, inventory, and sales orders. 
 - Admin and Sales User roles.
 - Secure password hashing.
 - Login authentication.
+- Role-based access control.
 
 ### Customer Management
 - Add and manage customers.
@@ -61,7 +64,7 @@ This application helps manage products, customers, inventory, and sales orders. 
 
 ### CSV Import
 - Bulk product import using CSV.
-- Validation for duplicate product codes.
+- Duplicate product code validation.
 - Price, quantity, and status validation.
 - All-or-nothing import handling.
 
@@ -88,8 +91,8 @@ savyant_inventory/
 ├── tests/
 │   └── test_calculations.py
 │
-├── .env
 ├── .env.example
+├── .gitignore
 ├── AI_USAGE.md
 ├── assignment_queries.sql
 ├── config.py
@@ -105,57 +108,51 @@ savyant_inventory/
 
 ## 5. Installation and Setup
 
-### Step 1: Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd savyant_inventory
 ```
 
-### Step 2: Create virtual environment
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate it on Windows:
+Activate on Windows:
 
 ```powershell
 venv\Scripts\Activate
 ```
 
-### Step 3: Install dependencies
+### Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Configure environment variables
+### Step 4: Configure Environment Variables
 
-Create a `.env` file using `.env.example` as a reference.
+Create a `.env` file in the project root using `.env.example` as a reference.
 
-Configure:
+Configure the required environment variables, such as:
 
-```env
-SECRET_KEY=your-secret-key
-DATABASE_URL=mysql+pymysql://username:password@localhost/savyant_inventory
-```
+- SECRET_KEY
+- DATABASE_URL
 
-Use your own MySQL credentials.
+Use your own database credentials. Never upload your actual `.env` file to GitHub.
 
-### Step 5: Create MySQL database
+### Step 5: Configure the Database
 
-```sql
-CREATE DATABASE savyant_inventory;
-```
+Configure your TiDB Cloud or compatible MySQL database connection using the credentials and connection details provided by your database provider.
 
-Import the database schema:
+Make sure the database and required tables are available before starting the application.
 
-```bash
-mysql -u root -p savyant_inventory < schema.sql
-```
+Refer to `schema.sql` for the database schema.
 
-### Step 6: Create users
+### Step 6: Create Application Users
 
 Run the user creation scripts:
 
@@ -166,7 +163,7 @@ python create_sales_user.py
 
 Follow the prompts provided by the scripts.
 
-### Step 7: Run the application
+### Step 7: Run the Application
 
 ```bash
 python run.py
@@ -192,7 +189,7 @@ API access requires authentication.
 
 ## 7. SQL Assignment Queries
 
-The `assignment_queries.sql` file contains five queries:
+The `assignment_queries.sql` file contains five SQL queries:
 
 1. Top 3 customers by confirmed sales.
 2. Top 3 products by confirmed quantity sold.
@@ -202,13 +199,13 @@ The `assignment_queries.sql` file contains five queries:
 
 ## 8. Automated Testing
 
-Run the tests using:
+Run automated tests using:
 
 ```bash
 python -m pytest -v
 ```
 
-The calculation module is tested for:
+The calculation module includes tests for:
 
 - Valid calculations.
 - Empty and missing items.
@@ -216,45 +213,28 @@ The calculation module is tested for:
 - Zero and negative quantities.
 - Negative and invalid rates.
 
+Automated test coverage currently focuses on the calculation module.
+
 ## 9. Sample CSV Files
 
 - `sample_products.csv` – Valid sample product data.
-- `invalid_sample_products.csv` – Invalid data for validation testing.
+- `invalid_sample_products.csv` – Invalid sample data for validation testing.
 
 ## 10. AI Usage Disclosure
 
-Refer to `AI_USAGE.md` for details about AI tools used during development and the areas where assistance was taken.
+Refer to `AI_USAGE.md` for information about AI tools used during development and the areas where development assistance was taken.
 
-## 11. Security Notes
+## 11. Security
 
 - Credentials are stored in environment variables.
 - Passwords are hashed.
 - Role-based authorization is implemented.
 - Sales Users can access only their own sales orders.
-- Stock cannot become negative through the implemented inventory and order operations.
+- Negative stock is prevented through inventory and order operations.
+- Sensitive configuration files are excluded from version control.
 
 ## 12. Author
 
 **Anuruddha Kumar Pandey**
 
 Python Full Stack Developer
-
-
-
-
-
-## 13. Testing Scope
-
-The project was tested during development using application-level manual verification and automated unit tests.
-
-Automated tests currently cover the calculation module, including:
-- Valid total calculations.
-- Empty input handling.
-- Missing values.
-- Invalid quantity and rate values.
-- Negative values.
-
-Run automated tests:
-
-```bash
-python -m pytest -v

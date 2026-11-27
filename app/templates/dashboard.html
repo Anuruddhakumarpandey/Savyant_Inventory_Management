@@ -1,51 +1,228 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Savyant Inventory</title>
+
+    <title>Dashboard | Savyant Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Welcome to Savyant Inventory System</h1>
+<div class="dashboard-container">
 
-    <h3>Hello, {{ user.name }}!</h3>
-    <p>Your Role: {{ user.role }}</p>
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-    <hr>
+        <div class="sidebar-logo">
+            <span>SI</span>
+            <h2>Savyant Inventory</h2>
+        </div>
 
-    <h2>Dashboard Navigation</h2>
+        <nav class="sidebar-nav">
 
-    {% if user.role == "Admin" %}
+            <p class="nav-heading">MAIN MENU</p>
 
-        <h3>Customer Management</h3>
-        <a href="/customers">View Customers</a> |
-        <a href="/customers/add">Add Customer</a>
+            <a href="/dashboard" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
 
-        <h3>Product Management</h3>
-        <a href="/products">View Products</a> |
-        <a href="/products/add">Add Product</a> |
-        <a href="/products/import">Import Products CSV</a>
+            {% if user.role == "Admin" %}
 
-        <h3>Inventory Management</h3>
-        <a href="/inventory">Manage Inventory</a> |
-        <a href="/inventory/history">Stock Movement History</a>
+            <p class="nav-heading">MANAGEMENT</p>
 
-        <h3>Reports</h3>
-        <a href="/reports">View Reports</a> |
-        <a href="/reports/customer-sales">Customer Sales</a> |
-        <a href="/reports/product-sales">Product Sales</a> |
-        <a href="/reports/low-stock">Low Stock Report</a>
+            <a href="/customers" class="nav-link">
+                <span>♙</span> Customers
+            </a>
 
-    {% endif %}
+            <a href="/products" class="nav-link">
+                <span>▣</span> Products
+            </a>
 
-    <h3>Sales Order Management</h3>
-    <a href="/sales-orders">View Sales Orders</a> |
-    <a href="/sales-orders/create">Create Sales Order</a>
+            <a href="/inventory" class="nav-link">
+                <span>▤</span> Inventory
+            </a>
 
-    <hr>
+            <a href="/inventory/history" class="nav-link">
+                <span>↔</span> Stock History
+            </a>
 
-    <a href="{{ url_for('auth.logout') }}">Logout</a>
+            <p class="nav-heading">REPORTS</p>
 
+            <a href="/reports" class="nav-link">
+                <span>▥</span> All Reports
+            </a>
+
+            <a href="/reports/customer-sales" class="nav-link">
+                <span>♙</span> Customer Sales
+            </a>
+
+            <a href="/reports/product-sales" class="nav-link">
+                <span>▣</span> Product Sales
+            </a>
+
+            <a href="/reports/low-stock" class="nav-link">
+                <span>⚠</span> Low Stock
+            </a>
+
+            {% endif %}
+
+            <p class="nav-heading">SALES</p>
+
+            <a href="/sales-orders" class="nav-link">
+                <span>▧</span> Sales Orders
+            </a>
+
+            <a href="/sales-orders/create" class="nav-link">
+                <span>＋</span> Create Order
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome to your inventory workspace</p>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {{ user.name[0]|upper }}
+                </div>
+
+                <div>
+                    <h4>{{ user.name }}</h4>
+                    <span>{{ user.role }}</span>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Welcome -->
+        <section class="welcome-section">
+
+            <div>
+                <h1>Welcome back, {{ user.name }}!</h1>
+                <p>Here's what's happening with your business today.</p>
+            </div>
+
+        </section>
+
+
+        <!-- Statistics Section -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">▣</div>
+                <h3>Total Products</h3>
+                <p>Manage your product catalog</p>
+                <a href="/products">View Products →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">♙</div>
+                <h3>Total Customers</h3>
+                <p>Manage your customers</p>
+                <a href="/customers">View Customers →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">▧</div>
+                <h3>Sales Orders</h3>
+                <p>Track your business orders</p>
+                <a href="/sales-orders">View Orders →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⚠</div>
+                <h3>Inventory</h3>
+                <p>Monitor stock and movements</p>
+                <a href="/inventory">Manage Stock →</a>
+            </div>
+
+        </section>
+
+
+        <!-- Quick Actions -->
+        <section class="dashboard-panel">
+
+            <div class="panel-heading">
+                <h2>Quick Actions</h2>
+                <p>Quickly access important operations.</p>
+            </div>
+
+            <div class="quick-actions">
+
+                {% if user.role == "Admin" %}
+
+                <a href="/products/add" class="action-card">
+                    <span>＋</span>
+                    <h3>Add Product</h3>
+                    <p>Add a new product</p>
+                </a>
+
+                <a href="/customers/add" class="action-card">
+                    <span>♙</span>
+                    <h3>Add Customer</h3>
+                    <p>Register a customer</p>
+                </a>
+
+                <a href="/products/import" class="action-card">
+                    <span>⇧</span>
+                    <h3>Import CSV</h3>
+                    <p>Upload product data</p>
+                </a>
+
+                {% endif %}
+
+                <a href="/sales-orders/create" class="action-card">
+                    <span>＋</span>
+                    <h3>Create Order</h3>
+                    <p>Create a new sales order</p>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI Assistant Preview -->
+        <section class="ai-panel">
+
+            <div>
+                <span class="ai-label">COMING SOON</span>
+                <h2>AI Inventory Assistant</h2>
+
+                <p>
+                    Get intelligent stock insights, sales analysis
+                    and smart restocking suggestions.
+                </p>
+            </div>
+
+            <div class="ai-icon">✦</div>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

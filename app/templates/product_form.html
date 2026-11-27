@@ -1,50 +1,273 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Product</title>
+
+    <title>{{ 'Edit Product' if product else 'Add Product' }} | Savyant Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>{{ 'Edit Product' if product else 'Add New Product' }}</h1>
+<div class="dashboard-container">
 
-    <form method="POST" action="{{ url_for('products.edit_product', product_id=product.id) if product else url_for('products.add_product') }}">
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-        <label>Product Code:</label>
-        <input type="text" name="product_code"
-       value="{{ product.product_code if product else '' }}" required>
-        <br><br>
+        <div class="sidebar-logo">
+            <span>SI</span>
+            <h2>Savyant Inventory</h2>
+        </div>
 
-        <label>Product Name:</label>
-        <input type="text" name="name"
-       value="{{ product.name if product else '' }}" required>
-        <br><br>
+        <nav class="sidebar-nav">
 
-        <label>Category:</label>
-        <input type="text" name="category"
-       value="{{ product.category if product and product.category else '' }}">
-        <br><br>
+            <p class="nav-heading">MAIN MENU</p>
 
-        <label>Price:</label>
-        <input type="number" name="price"
-       value="{{ product.price if product else '' }}"
-       min="0" step="0.01" required>
-        <br><br>
+            <a href="/dashboard" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
 
-        <label>Opening Stock:</label>
-        <input type="number" name="stock_quantity" min="0" step="1" required>
-        <br><br>
+            <p class="nav-heading">MANAGEMENT</p>
 
-        <button type="submit">
-    {{ 'Update Product' if product else 'Save Product' }}
-</button>
+            <a href="/customers" class="nav-link">
+                <span>♙</span> Customers
+            </a>
 
-    </form>
+            <a href="/products" class="nav-link active">
+                <span>▣</span> Products
+            </a>
 
-    <br>
+            <a href="/inventory" class="nav-link">
+                <span>▤</span> Inventory
+            </a>
 
-    <a href="{{ url_for('products.product_list') }}">Back to Product List</a>
+            <a href="/inventory/history" class="nav-link">
+                <span>↔</span> Stock History
+            </a>
 
+            <p class="nav-heading">REPORTS</p>
+
+            <a href="/reports" class="nav-link">
+                <span>▥</span> All Reports
+            </a>
+
+            <a href="/reports/customer-sales" class="nav-link">
+                <span>♙</span> Customer Sales
+            </a>
+
+            <a href="/reports/product-sales" class="nav-link">
+                <span>▣</span> Product Sales
+            </a>
+
+            <a href="/reports/low-stock" class="nav-link">
+                <span>⚠</span> Low Stock
+            </a>
+
+            <p class="nav-heading">SALES</p>
+
+            <a href="/sales-orders" class="nav-link">
+                <span>▧</span> Sales Orders
+            </a>
+
+            <a href="/sales-orders/create" class="nav-link">
+                <span>＋</span> Create Order
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+            ↪ Logout
+        </a>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+
+            <div>
+                <h2>Product Management</h2>
+                <p>Manage your product information</p>
+            </div>
+
+        </header>
+
+
+        <!-- Page Heading -->
+        <section class="product-welcome">
+
+            <div>
+                <h1>{{ 'Edit Product' if product else 'Add New Product' }}</h1>
+
+                <p>
+                    {{ 'Update the existing product information.' if product
+                       else 'Enter the details below to add a new product.' }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('products.product_list') }}"
+               class="back-button">
+                ← Back to Products
+            </a>
+
+        </section>
+
+
+        <!-- Product Form -->
+        <section class="product-form-panel">
+
+            <div class="product-form-heading">
+
+                <div class="form-heading-icon">▣</div>
+
+                <div>
+                    <h2>Product Information</h2>
+                    <p>Fill in the product details carefully.</p>
+                </div>
+
+            </div>
+
+
+            <form method="POST"
+                  action="{{ url_for('products.edit_product', product_id=product.id) if product else url_for('products.add_product') }}"
+                  class="professional-product-form">
+
+
+                <!-- Product Code -->
+                <div class="product-form-group">
+
+                    <label for="product_code">
+                        Product Code <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="product_code"
+                        name="product_code"
+                        placeholder="Enter product code"
+                        value="{{ product.product_code if product else '' }}"
+                        required
+                    >
+
+                    <small>Enter a unique identification code.</small>
+
+                </div>
+
+
+                <!-- Product Name -->
+                <div class="product-form-group">
+
+                    <label for="name">
+                        Product Name <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter product name"
+                        value="{{ product.name if product else '' }}"
+                        required
+                    >
+
+                    <small>Enter the full name of your product.</small>
+
+                </div>
+
+
+                <!-- Category -->
+                <div class="product-form-group">
+
+                    <label for="category">Category</label>
+
+                    <input
+                        type="text"
+                        id="category"
+                        name="category"
+                        placeholder="Example: Electronics, Accessories"
+                        value="{{ product.category if product and product.category else '' }}"
+                    >
+
+                    <small>Select or enter the product category.</small>
+
+                </div>
+
+
+                <!-- Price -->
+                <div class="product-form-group">
+
+                    <label for="price">
+                        Product Price (₹) <span>*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        placeholder="Enter product price"
+                        value="{{ product.price if product else '' }}"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+
+                    <small>Enter the selling price of the product.</small>
+
+                </div>
+
+
+                <!-- Opening Stock -->
+                <div class="product-form-group">
+
+                    <label for="stock_quantity">
+                        Opening Stock <span>*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="stock_quantity"
+                        name="stock_quantity"
+                        placeholder="Enter stock quantity"
+                        min="0"
+                        step="1"
+                        required
+                    >
+
+                    <small>Enter the opening stock quantity.</small>
+
+                </div>
+
+
+                <!-- Form Buttons -->
+                <div class="product-form-actions">
+
+                    <a href="{{ url_for('products.product_list') }}"
+                       class="cancel-button">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="save-product-button">
+
+                        {{ 'Update Product' if product else 'Save Product' }}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

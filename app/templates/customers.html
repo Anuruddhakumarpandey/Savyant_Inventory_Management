@@ -1,113 +1,375 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Management</title>
+
+    <title>Customers | Savyant Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Customer Management</h1>
+<div class="dashboard-container">
 
-    <a href="/">Back to Dashboard</a>
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-    <hr>
+        <div class="sidebar-logo">
+            <span>SI</span>
+            <h2>Savyant Inventory</h2>
+        </div>
 
-    <h3>Customer List</h3>
+        <nav class="sidebar-nav">
 
-<form method="GET" action="{{ url_for('customers.customer_list') }}">
+            <p class="nav-heading">MAIN MENU</p>
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Search name, email, mobile or city"
-        value="{{ search }}"
-    >
+            <a href="/dashboard" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
 
-    <select name="status">
-        <option value="">All Customers</option>
+            <p class="nav-heading">MANAGEMENT</p>
 
-        <option value="active"
-            {% if status == "active" %}selected{% endif %}>
-            Active
-        </option>
+            <a href="/customers" class="nav-link active">
+                <span>♙</span> Customers
+            </a>
 
-        <option value="inactive"
-            {% if status == "inactive" %}selected{% endif %}>
-            Inactive
-        </option>
-    </select>
+            <a href="/products" class="nav-link">
+                <span>▣</span> Products
+            </a>
 
-    <button type="submit">Search</button>
+            <a href="/inventory" class="nav-link">
+                <span>▤</span> Inventory
+            </a>
 
-    <a href="{{ url_for('customers.customer_list') }}">Reset</a>
+            <a href="/inventory/history" class="nav-link">
+                <span>↔</span> Stock History
+            </a>
 
-</form>
+            <p class="nav-heading">REPORTS</p>
+
+            <a href="/reports" class="nav-link">
+                <span>▥</span> All Reports
+            </a>
+
+            <a href="/reports/customer-sales" class="nav-link">
+                <span>♙</span> Customer Sales
+            </a>
+
+            <a href="/reports/product-sales" class="nav-link">
+                <span>▣</span> Product Sales
+            </a>
+
+            <a href="/reports/low-stock" class="nav-link">
+                <span>⚠</span> Low Stock
+            </a>
+
+            <p class="nav-heading">SALES</p>
+
+            <a href="/sales-orders" class="nav-link">
+                <span>▧</span> Sales Orders
+            </a>
+
+            <a href="/sales-orders/create" class="nav-link">
+                <span>＋</span> Create Order
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+            ↪ Logout
+        </a>
+
+    </aside>
 
 
-    <a href="{{ url_for('customers.add_customer') }}">
-    <button type="button">+ Add Customer</button>
-</a>
+    <!-- Main Content -->
+    <main class="main-content">
 
-<br><br>
+        <!-- Top Navbar -->
+        <header class="top-navbar">
 
-    {% if customers %}
-        <table border="1" cellpadding="10">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Mobile</th>
-                    <th>City</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+            <div>
+                <h2>Customer Management</h2>
+                <p>Manage your business customers</p>
+            </div>
 
-            <tbody>
-                {% for customer in customers %}
-                <tr>
-                    <td>{{ customer.id }}</td>
-                    <td>{{ customer.name }}</td>
-                    <td>{{ customer.email or '-' }}</td>
-                    <td>{{ customer.mobile or '-' }}</td>
-                    <td>{{ customer.city or '-' }}</td>
-                    <td>
-                        {{ 'Active' if customer.is_active else 'Inactive' }}
-                    </td>
-                    <td>
-    <a href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}">
-        Edit
-    </a>
-       <form method="POST"
-      action="{{ url_for('customers.deactivate_customer', customer_id=customer.id) }}"
-      style="display:inline;">
+            {% if user is defined %}
+            <div class="user-profile">
 
-    {% if customer.is_active %}
-        <button type="submit">Deactivate</button>
-    {% endif %}
+                <div class="user-avatar">
+                    {{ user.name[0]|upper }}
+                </div>
 
-</form>
+                <div>
+                    <h4>{{ user.name }}</h4>
+                    <span>{{ user.role }}</span>
+                </div>
 
-{% if not customer.is_active %}
-<form method="POST"
-      action="{{ url_for('customers.reactivate_customer', customer_id=customer.id) }}"
-      style="display:inline;">
+            </div>
+            {% endif %}
 
-    <button type="submit">Reactivate</button>
+        </header>
 
-</form>
-{% endif %}
 
-</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p>No customers found.</p>
-    {% endif %}
+        <!-- Page Heading -->
+        <section class="product-welcome">
 
+            <div>
+                <h1>Customers</h1>
+                <p>View, search and manage your customer information.</p>
+            </div>
+
+            <a href="{{ url_for('customers.add_customer') }}"
+               class="primary-button">
+                + Add Customer
+            </a>
+
+        </section>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- Customer Filters -->
+        <section class="product-filter-panel">
+
+            <div class="filter-heading">
+
+                <div>
+                    <h2>Customer List</h2>
+                    <p>Search and filter your customers.</p>
+                </div>
+
+            </div>
+
+
+            <form method="GET"
+                  action="{{ url_for('customers.customer_list') }}"
+                  class="customer-filter-form">
+
+                <div class="filter-input">
+
+                    <label>Search Customers</label>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search name, email, mobile or city..."
+                        value="{{ search|default('') }}"
+                    >
+
+                </div>
+
+
+                <div class="filter-input">
+
+                    <label>Customer Status</label>
+
+                    <select name="status">
+
+                        <option value="">All Customers</option>
+
+                        <option value="active"
+                            {% if status == "active" %}selected{% endif %}>
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                            {% if status == "inactive" %}selected{% endif %}>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="filter-buttons">
+
+                    <button type="submit" class="search-button">
+                        Search
+                    </button>
+
+                    <a href="{{ url_for('customers.customer_list') }}"
+                       class="reset-button">
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- Customer Table -->
+        <section class="product-table-panel">
+
+            <div class="product-table-heading">
+
+                <div>
+                    <h2>All Customers</h2>
+                    <p>Customer details and account status</p>
+                </div>
+
+                <span class="product-count">
+                    {{ customers|length }} Customers
+                </span>
+
+            </div>
+
+
+            {% if customers %}
+
+            <div class="table-responsive">
+
+                <table class="product-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer Name</th>
+                            <th>Email Address</th>
+                            <th>Mobile</th>
+                            <th>City</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                        <tr>
+
+                            <td>#{{ customer.id }}</td>
+
+                            <td>
+                                <strong>{{ customer.name }}</strong>
+                            </td>
+
+                            <td>{{ customer.email or '-' }}</td>
+
+                            <td>{{ customer.mobile or '-' }}</td>
+
+                            <td>{{ customer.city or '-' }}</td>
+
+                            <td>
+
+                                {% if customer.is_active %}
+
+                                    <span class="status-badge active-status">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge inactive-status">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="product-actions">
+
+                                    <a href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}"
+                                       class="edit-button">
+                                        Edit
+                                    </a>
+
+
+                                    {% if customer.is_active %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('customers.deactivate_customer', customer_id=customer.id) }}">
+
+                                        <button type="submit"
+                                                class="deactivate-button">
+                                            Deactivate
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('customers.reactivate_customer', customer_id=customer.id) }}">
+
+                                        <button type="submit"
+                                                class="activate-button">
+                                            Reactivate
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <div class="empty-products">
+
+                <div class="empty-icon">♙</div>
+
+                <h3>No Customers Found</h3>
+
+                <p>
+                    No customers match your search.
+                    Try changing your filters or add a new customer.
+                </p>
+
+                <a href="{{ url_for('customers.add_customer') }}"
+                   class="primary-button">
+                    + Add Customer
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

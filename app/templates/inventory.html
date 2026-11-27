@@ -1,53 +1,399 @@
+```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Inventory Management</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | StockFlow</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .inventory-page {
+            max-width: 1250px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .inventory-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .inventory-heading h1 {
+            color: #172554;
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .inventory-heading p {
+            color: #64748b;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .history-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .inventory-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .inventory-stat {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .inventory-stat p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .inventory-stat h2 {
+            color: #172554;
+            font-size: 27px;
+            margin: 10px 0 0;
+        }
+
+        .inventory-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .inventory-card-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .inventory-card-header h3 {
+            color: #172554;
+            font-size: 18px;
+            margin: 0 0 5px;
+        }
+
+        .inventory-card-header p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .inventory-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .inventory-table th {
+            background: #f8fafc;
+            color: #64748b;
+            text-align: left;
+            padding: 15px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .inventory-table td {
+            padding: 17px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .inventory-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .product-name {
+            color: #172554;
+            font-weight: 600;
+        }
+
+        .product-code {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stock-available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .stock-low {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .stock-out {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .adjust-btn {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 9px 14px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .adjust-btn:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .empty-inventory {
+            text-align: center;
+            padding: 45px 20px;
+            color: #64748b;
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .flash-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        @media(max-width: 600px) {
+            .inventory-page {
+                padding: 0 12px;
+            }
+
+            .inventory-heading h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h2>Inventory Management</h2>
+<div class="dashboard-container">
 
-    <a href="{{ url_for('products.product_list') }}">Back to Products</a>
+    <aside class="sidebar">
 
-    <hr>
+        <div class="sidebar-header">
+            <h2>StockFlow</h2>
+            <p>Inventory Management</p>
+        </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('customers.customer_list') }}">Customers</a>
+            <a href="{{ url_for('products.product_list') }}">Products</a>
+            <a href="{{ url_for('inventory.inventory_list') }}" class="active">Inventory</a>
+            <a href="{{ url_for('inventory.stock_history') }}">Stock History</a>
+            <a href="{{ url_for('sales_orders.sales_order_list') }}">Sales Orders</a>
+            <a href="{{ url_for('reports.reports_dashboard') }}">Reports</a>
+        </nav>
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Product Code</th>
-                <th>Product Name</th>
-                <th>Current Stock</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
 
-        <tbody>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h3>Inventory Management</h3>
+            <span>Administrator</span>
+        </div>
+
+        <section class="inventory-page">
+
+            <div class="inventory-heading">
+                <div>
+                    <h1>Inventory Management</h1>
+                    <p>Monitor product stock and manage inventory levels.</p>
+                </div>
+
+                <a href="{{ url_for('inventory.stock_history') }}" class="history-btn">
+                    View Stock History
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-danger{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            {% set low_count = namespace(value=0) %}
+            {% set out_count = namespace(value=0) %}
+            {% set total_units = namespace(value=0) %}
+
             {% for product in products %}
-            <tr>
-                <td>{{ product.id }}</td>
-                <td>{{ product.product_code }}</td>
-                <td>{{ product.name }}</td>
-                <td>{{ product.stock_quantity }}</td>
-                <td>
-                    <a href="{{ url_for('inventory.adjust_stock', product_id=product.id) }}">
-                        Adjust Stock
-                    </a>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5">No products found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                {% set total_units.value = total_units.value + product.stock_quantity %}
 
+                {% if product.stock_quantity == 0 %}
+                    {% set out_count.value = out_count.value + 1 %}
+                {% elif product.stock_quantity <= 5 %}
+                    {% set low_count.value = low_count.value + 1 %}
+                {% endif %}
+            {% endfor %}
+
+            <div class="inventory-stats">
+
+                <div class="inventory-stat">
+                    <p>Total Products</p>
+                    <h2>{{ products|length }}</h2>
+                </div>
+
+                <div class="inventory-stat">
+                    <p>Total Stock Units</p>
+                    <h2>{{ total_units.value }}</h2>
+                </div>
+
+                <div class="inventory-stat">
+                    <p>Low Stock Products</p>
+                    <h2>{{ low_count.value }}</h2>
+                </div>
+
+                <div class="inventory-stat">
+                    <p>Out of Stock</p>
+                    <h2>{{ out_count.value }}</h2>
+                </div>
+
+            </div>
+
+            <div class="inventory-card">
+
+                <div class="inventory-card-header">
+                    <h3>Inventory Overview</h3>
+                    <p>All products and their current stock quantities.</p>
+                </div>
+
+                <div class="inventory-table-wrapper">
+
+                    <table class="inventory-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Code</th>
+                                <th>Product Name</th>
+                                <th>Current Stock</th>
+                                <th>Stock Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for product in products %}
+
+                            <tr>
+                                <td>#{{ product.id }}</td>
+
+                                <td>
+                                    <span class="product-code">
+                                        {{ product.product_code }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="product-name">
+                                        {{ product.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong>{{ product.stock_quantity }}</strong>
+                                </td>
+
+                                <td>
+                                    {% if product.stock_quantity == 0 %}
+                                        <span class="stock-badge stock-out">Out of Stock</span>
+                                    {% elif product.stock_quantity <= 5 %}
+                                        <span class="stock-badge stock-low">Low Stock</span>
+                                    {% else %}
+                                        <span class="stock-badge stock-available">Available</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for('inventory.adjust_stock', product_id=product.id) }}"
+                                       class="adjust-btn">
+                                        Adjust Stock
+                                    </a>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-inventory">
+                                        <h3>No Products Found</h3>
+                                        <p>Add products to start managing your inventory.</p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
